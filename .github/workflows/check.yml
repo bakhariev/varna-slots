@@ -1,0 +1,27 @@
+name: varna-slots
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # каждые 5 минут (GitHub может запускать с задержкой)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: varna-slots
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q curl_cffi requests
+      - name: Проверка слотов
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python varna_slots.py
+      - name: Сохранить состояние (только при изменении)
+        run: |
+          git config user.name "varna-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -f .varna_state.json
+          git diff --cached --quiet || (git commit -m "state" -q && git push -q)
