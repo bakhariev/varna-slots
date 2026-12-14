@@ -115,6 +115,8 @@ def main():
     except Exception as e:
         st["errors"] = st.get("errors", 0) + 1
         log(f"ошибка #{st['errors']}: {e}")
+        if "--report" in sys.argv:
+            tg(f"⚠️ Ручной запуск: сайт не ответил.\n<code>{html.escape(str(e))[:300]}</code>")
         if st["errors"] >= ERRORS_BEFORE_ALERT and not st.get("err_alerted"):
             tg(f"⚠️ Монитор очереди Варна: {st['errors']} ошибок подряд.\n<code>{html.escape(str(e))[:300]}</code>")
             st["err_alerted"] = True
@@ -125,6 +127,8 @@ def main():
         tg("✅ Монитор очереди Варна снова работает.")
     st["errors"], st["err_alerted"] = 0, False
 
+    if "--report" in sys.argv:
+        tg("ℹ️ Ручной запуск: сайт ответил, " + (f"слотов найдено: {len(slots)}" if slots else "свободных слотов сейчас нет") + ". Дальше проверяю каждые 5 минут, напишу, когда появятся.")
     if not slots:
         log("слотов нет")
         if st.get("last_sig"):
