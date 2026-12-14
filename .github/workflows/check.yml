@@ -1,7 +1,7 @@
 name: varna-slots
 on:
-  schedule:
-    - cron: "*/5 * * * *"   # каждые 5 минут (GitHub может запускать с задержкой)
+  # schedule:                # отключено: сайт отдаёт 403 серверам GitHub
+  #   - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
